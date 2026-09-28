@@ -1,44 +1,44 @@
-"""<USER_PROFILE> extraction and field editing in decrypted Packet Tracer XML."""
+"""The user profile embedded in decrypted Packet Tracer XML, and its fields."""
 
 import re
 from xml.sax.saxutils import escape
 
-# XML keys for relevant fields of a <USER_PROFILE> block.
+# XML keys for relevant fields of the <USER_PROFILE> element.
 FIELD_NAME = "NAME"
 FIELD_EMAIL = "EMAIL"
 FIELD_INFO = "ADDITIONAL_INFO"
 
-PROFILE_BLOCK_RE = re.compile(rb'<USER_PROFILE>.*?</USER_PROFILE>', re.S)
+PROFILE_RE = re.compile(rb'<USER_PROFILE>.*?</USER_PROFILE>', re.S)
 
 def _field_re(field):
-    """Regex for <FIELD>value</FIELD> inside a <USER_PROFILE> block."""
+    """Regex for <FIELD>value</FIELD> inside a <USER_PROFILE> element."""
     tag = field.encode("utf-8")
     return re.compile(rb'(<' + tag + rb'>)([^<]*)(</' + tag + rb'>)')
 
 def _find_field_values(xml, field):
-    """Current values of a profile field, one per block that has one."""
+    """Current value of the profile field in each <USER_PROFILE> element."""
     values = []
-    for block in PROFILE_BLOCK_RE.finditer(xml):
+    for profile in PROFILE_RE.finditer(xml):
         values.extend(m[1].decode("utf-8", "replace")
-                      for m in _field_re(field).findall(block.group(0)))
+                      for m in _field_re(field).findall(profile.group(0)))
     return values
 
 def _edit_field(xml, field, new_value):
-    """Replace every <USER_PROFILE><FIELD> value. Returns (patched_xml, old_values)."""
+    """Set the profile's <FIELD> value. Returns (patched_xml, old_value). """
     field_re = _field_re(field)
-    replacement = rb'\1' + escape(new_value).encode("utf-8") + rb'\3'
-    old_values = []
+    profile_m = PROFILE_RE.search(xml)
+    if profile_m is None:
+        raise ValueError("no user profile found in this file")
+    profile = profile_m.group(0)
 
-    def patch(block_match):
-        block = block_match.group(0)
-        old_values.extend(m[1].decode("utf-8", "replace")
-                          for m in field_re.findall(block))
-        return field_re.sub(replacement, block)
+    found = field_re.findall(profile)
+    if not found:
+        raise ValueError(f"the profile has no <{field}> field")
 
-    xml_new = PROFILE_BLOCK_RE.sub(patch, xml)
-    if not old_values:
-        raise ValueError(f"no <USER_PROFILE><{field}> block found in this file")
-    return xml_new, old_values
+    patched = field_re.sub(rb'\1' + escape(new_value).encode("utf-8") + rb'\3',
+                           profile, count=1)
+    old_value = found[0][1].decode("utf-8", "replace")
+    return xml[:profile_m.start()] + patched + xml[profile_m.end():], old_value
 
 def find_profile_names(xml):
     return _find_field_values(xml, FIELD_NAME)

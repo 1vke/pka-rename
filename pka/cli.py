@@ -77,14 +77,11 @@ def apply_profile_edits(xml, new_name=None, new_email=None, new_info=None):
     xml_new = xml
     for label, editor, value in requested:
         try:
-            xml_new, old_values = editor(xml_new, value)
+            xml_new, old_value = editor(xml_new, value)
         except ValueError as e:
             raise CliError(str(e), EXIT_PATCH_ERROR)
 
-        uniq_old = sorted(set(old_values))
-        print(f"  {len(old_values)} {label} block(s) found: "
-              f"{', '.join(repr(v) for v in uniq_old)}")
-        print(f"  -> setting {label} to {value!r}")
+        print(f"  {label}: {old_value!r} -> {value!r}")
     return xml_new
 
 def encrypt_and_verify(xml):

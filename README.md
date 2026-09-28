@@ -9,8 +9,7 @@ Edit the user profile (name, email, additional info) embedded inside a Cisco Pac
 $ pka-rename "assignment.pka" "Keith Farrelle Cozart"
 reading assignment.pka ...
   decrypted XML: 8,262,162 bytes
-  3 profile block(s) found: 'Guest'
-  -> renaming to 'Keith Farrelle Cozart'
+  profile name: 'Guest' -> 'Keith Farrelle Cozart'
 re-encrypting ...
   verified: re-decrypts cleanly with valid EAX tag
   backup written: assignment.pka.bak
@@ -80,7 +79,7 @@ A `.pka` file is really just an XML file, however Packet Tracer does not store p
 | EAX          | Twofish-128, key `0x89 * 16`, nonce `0x10 * 16`, 16-byte tag appended last |
 | Stage 1      | byte-reverse the buffer, XOR with `(L - i*L) & 0xFF` — scramble |
 
-The script reverses the pipeline, replaces the requested `<USER_PROFILE>` field values - `NAME`, `EMAIL`, `ADDITIONAL_INFO` (activities embed several copies of the workspace - initial network, answer network, activity - each carrying its own profile) - then re-applies it.
+The script reverses the pipeline, sets the requested profile fields - `NAME`, `EMAIL`, `ADDITIONAL_INFO` - in the user profile stored in the file then re-applies the pipeline.
 
 ## Credits
 
