@@ -1,6 +1,8 @@
 # pka-rename
 
 > [!WARNING]
+> _Archived as of 12/18/2026, I no longer need to work on packet tracer assignments as I have graduated :)_ 
+>
 > Use on your own files, provided as-is with no warranty.
 
 Edit the user profile (name, email, additional info) embedded inside a Cisco Packet Tracer `.pka` / `.pkt` activity file.
